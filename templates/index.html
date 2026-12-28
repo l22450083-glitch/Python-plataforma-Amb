@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plataforma Ambiental - Inventarios Químicos Grupo Modelo</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/theme.css?v=26">
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <div class="logo" aria-label="Grupo Modelo">
+        <img src="/static/grupo-modelo.png" alt="Grupo Modelo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span style="display:none;">GRUPO<br>MODELO</span>
+      </div>
+      <div>
+        <h1>Inventarios Químicos</h1>
+        <p>Gestión y supervisión ambiental de materiales • Planta Zacatecas</p>
+      </div>
+    </div>
+    <div class="header-acciones">
+      <button type="button" id="btnIngresarSupervisor" class="boton" style="background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4);" onclick="abrirModalLogin()">
+        🔐 Acceso Supervisor
+      </button>
+      <div id="infoSupervisorActivo" class="badge-sesion">
+        <span>👤 <span id="lblCorreoSupervisor"></span></span>
+        <button type="button" onclick="cerrarSesionSupervisor()" style="background:#DC2626; color:white; border:none; border-radius:10px; padding:3px 9px; font-size:11px; font-weight:700; cursor:pointer;">Salir</button>
+      </div>
+      <div class="etiqueta">PLATAFORMA AMBIENTAL</div>
+    </div>
+  </header>
+
+  <div class="contenedor">
+    <nav>
+      <div class="nav-titulo">MENÚ PRINCIPAL</div>
+      <button type="button" class="nav-boton activo" onclick="mostrarPagina('inicio', this)">
+        <span class="nav-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m3.5 10 8.5-7 8.5 7M5.5 9v11h13V9M9 20v-6h6v6" />
+          </svg>
+        </span>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="nav-boton" onclick="mostrarPagina('areas', this)">
+        <span class="nav-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 21V5.5L12 3v18M12 9h7.5v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 12h1M15.5 16h1" />
+          </svg>
+        </span>
+        <span>Áreas</span>
+      </button>
+      <button type="button" class="nav-boton" onclick="mostrarPagina('calendario', this)">
+        <span class="nav-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+            <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17M7.5 12.5h2M12 12.5h2M7.5 16h2" />
+          </svg>
+        </span>
+        <span>Calendario</span>
+      </button>
+      <button type="button" class="nav-boton" onclick="mostrarPagina('supervision', this)">
+        <span class="nav-icono supervision-nav-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m12 3 8 3v5c0 4.8-3.1 8-8 10-4.9-2-8-5.2-8-10V6l8-3Z" />
+            <path d="m8.5 11.8 2.3 2.3 4.8-5" />
+          </svg>
+        </span>
+        <span>Supervisión Ambiental</span>
+      </button>
+      <button type="button" id="navAnalitica" class="nav-boton" onclick="mostrarPagina('analitica', this)" hidden>
+        <span class="nav-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 20V11M10 20V5M16 20v-8M22 20V8M2 20h21" />
+          </svg>
+        </span>
+        <span>Analítica</span>
+      </button>
+    </nav>
+
+    <main>
+      <section id="inicio" class="pagina visible">
+        <div class="bienvenida">
+          <h2>¡Bienvenido al Módulo de Supervisión Ambiental! 🌎</h2>
+          <p>Supervisión, carga y seguimiento visual de sustancias químicas en cumplimiento con NOM-018-STPS-2015.</p>
+        </div>
+        <div class="resumen">
+          <div class="indicador">
+            <h3>Áreas operativas</h3>
+            <div class="numero">14</div>
+          </div>
+          <div class="indicador">
+            <h3>Inventarios pendientes de aprobación</h3>
+            <div class="numero" id="totalPendientesInicio">0</div>
+          </div>
+          <div class="indicador">
+            <h3>Inventarios aprobados</h3>
+            <div class="numero" id="totalAprobadosInicio">0</div>
+          </div>
+          <div class="indicador">
+            <h3>Con observaciones</h3>
+            <div class="numero" id="totalObservacionesInicio">0</div>
+          </div>
+        </div>
+        <p id="errorTablero" class="error-tablero" role="alert" style="display:none;"></p>
+        <div class="tarjetas" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+          <div class="tarjeta">
+            <h3 style="margin-bottom:8px;">🏢 Áreas de la empresa</h3>
+            <p style="color:#64748B; font-size:14px; margin-bottom:14px;">Selecciona tu departamento para gestionar su inventario químico oficial o corregir observaciones.</p>
+            <button type="button" class="boton" onclick="mostrarPagina('areas')">Ir a Áreas →</button>
+          </div>
+          <div class="tarjeta">
+            <h3 class="supervision-tarjeta-titulo">
+              <span class="supervision-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="m12 3 8 3v5c0 4.8-3.1 8-8 10-4.9-2-8-5.2-8-10V6l8-3Z" />
+                  <path d="m8.5 11.8 2.3 2.3 4.8-5" />
+                </svg>
+              </span>
+              Supervisión Ambiental
+            </h3>
+            <p style="color:#64748B; font-size:14px; margin-bottom:14px;">Revisa la tabla de inventarios recibidos y valida las sustancias en pantalla.</p>
+            <button type="button" class="boton boton-verde" onclick="mostrarPagina('supervision')">Ver Supervisión →</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="areas" class="pagina">
+        <div class="bienvenida">
+          <h2 class="titulo-areas">Inventarios químicos por área</h2>
+          <p>Selecciona tu departamento para consultar, cargar o actualizar su inventario químico.</p>
+        </div>
+        <div class="tarjetas" id="gridAreas"></div>
+      </section>
+
+      <section id="detalleArea" class="pagina">
+        <div style="margin-bottom:15px;">
+          <button type="button" class="boton" style="background:#475569;" onclick="mostrarPagina('areas')">← Volver a Áreas</button>
+        </div>
+        <div class="bienvenida" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 id="tituloDetalleArea">Área</h2>
+            <p>Carga el Excel (.xlsx) o PDF original; el archivo se conserva sin modificaciones.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <label class="boton boton-verde" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <span class="accion-icono" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <defs>
+                    <linearGradient id="subirFlecha" x1="11" y1="4" x2="22" y2="19" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FFF1A8" />
+                      <stop offset=".48" stop-color="#F5C45A" />
+                      <stop offset="1" stop-color="#E79A32" />
+                    </linearGradient>
+                    <linearGradient id="subirBandeja" x1="7" y1="18" x2="25" y2="28" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#C9F0D2" />
+                      <stop offset=".5" stop-color="#71C88B" />
+                      <stop offset="1" stop-color="#31975A" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M13.95 17.45V7.9l-3.1 3.05a1.5 1.5 0 0 1-2.12-2.12l5.66-5.66a2.28 2.28 0 0 1 3.22 0l5.66 5.66a1.5 1.5 0 0 1-2.12 2.12l-3.1-3.05v9.55a2.05 2.05 0 0 1-4.1 0Z" fill="url(#subirFlecha)" stroke="#A96524" stroke-linejoin="round" stroke-width=".8" />
+                  <path d="M6.2 18.1h5.1l1.6 2.1h6.2l1.6-2.1h5.1a2.7 2.7 0 0 1 2.7 2.7v5.1a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7v-5.1a2.7 2.7 0 0 1 2.7-2.7Z" fill="url(#subirBandeja)" stroke="#246B42" stroke-linejoin="round" stroke-width="1" />
+                  <path d="M7.1 21.1h3.1m11.7 0H25M6.3 25.9h19.4" fill="none" stroke="#E8F8E9" stroke-linecap="round" stroke-width="1.25" opacity=".8" />
+                </svg>
+              </span>
+              <span>Cargar Excel (.xlsx) o PDF</span>
+              <input type="file" id="inputExcelArea" accept=".xlsx,.pdf" style="display:none;" onchange="cargarDocumentoArea(event)">
+            </label>
+            <select id="subareaEnvasado" class="selector-subarea" aria-label="Apartado de Envasado" style="display:none;">
+              <option value="">Selecciona el apartado de Envasado</option>
+              <option>INVENTARIOS CONTRATISTAS</option><option>BODEGA DE IMPLEMENTOS</option>
+              <option>BODEGA DE GRASAS</option><option>TALLER 2</option><option>TALLER 3</option>
+              <option>PCM</option><option>LAB METROLOGIA</option><option>ECOLAB</option>
+              <option>EXSAN</option><option>NALCO</option><option>CHEAMTREAT</option><option>USOS</option>
+            </select>
+            <button type="button" id="btnEliminarArchivoArea" class="boton boton-rojo">
+              <span class="accion-icono" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <defs>
+                    <linearGradient id="boteTapa" x1="6" y1="5" x2="26" y2="9" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FFD5BD" />
+                      <stop offset=".5" stop-color="#F28C69" />
+                      <stop offset="1" stop-color="#CE5848" />
+                    </linearGradient>
+                    <linearGradient id="boteCuerpo" x1="9" y1="10" x2="23" y2="29" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FFB08B" />
+                      <stop offset=".48" stop-color="#E86D5C" />
+                      <stop offset="1" stop-color="#B8423E" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M7 7.2h18m-11.9 0V4.8h5.8v2.4m-10.2 0 1.5 19.1a2.1 2.1 0 0 0 2.1 1.9h9.4a2.1 2.1 0 0 0 2.1-1.9l1.5-19.1" fill="url(#boteCuerpo)" stroke="#843D36" stroke-linejoin="round" stroke-width="1.2" />
+                  <path d="M5.2 7.2a1.8 1.8 0 0 1 1.8-1.8h18a1.8 1.8 0 0 1 0 3.6H7a1.8 1.8 0 0 1-1.8-1.8Z" fill="url(#boteTapa)" stroke="#843D36" stroke-width="1.1" />
+                  <path d="m12.2 12 .8 11m6-11-.8 11" fill="none" stroke="#FFE1C9" stroke-linecap="round" stroke-width="1.35" opacity=".9" />
+                  <path d="M9.5 10.3 10.7 25" fill="none" stroke="#FFD0B1" stroke-linecap="round" stroke-width=".9" opacity=".75" />
+                </svg>
+              </span>
+              <span>Quitar del área</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="avisoObservacionesArea" style="display:none; background:#FEF3C7; border:2px solid #F59E0B; border-left:8px solid #D97706; border-radius:12px; padding:16px 20px; margin-bottom:20px; color:#92400E;">
+          <strong>⚠️ Observaciones detectadas por Supervisión Ambiental:</strong>
+          <p id="mensajeObservacionesArea" style="margin-top:6px; font-size:14px;"></p>
+        </div>
+        <div id="avisoAprobadoArea" style="display:none; background:#DCFCE7; border:2px solid #22C55E; border-left:8px solid #15803D; border-radius:12px; padding:16px 20px; margin-bottom:20px; color:#14532D;">
+          <strong>✅ Tu inventario químico ha sido aprobado sin observaciones.</strong>
+        </div>
+        <div id="avisoPlazoArea" class="aviso-plazo-area" hidden aria-live="polite"></div>
+
+        <div id="panelTablaArea" class="panel-oficial" style="margin-top:10px; display:none;">
+          <div class="membrete-oficial">
+            <div id="contenedorLogoIzqArea">
+              <div class="abinbev-marca"><div class="abinbev-circulo"></div> ABInBev</div>
+              <div class="abinbev-slogan">To a Future With More Cheers</div>
+            </div>
+            <div><h3>Inventario de Sustancias Químicas Peligrosas</h3></div>
+            <div id="contenedorLogoDerArea" style="font-size:12px; font-weight:800; color:#FCD34D;">GRUPO MODELO<br>PLANTA ZACATECAS</div>
+          </div>
+          <div class="barra-metadatos">
+            <div><strong>DEPARTAMENTO:</strong> <span class="caja-blanca-depto" id="metaAreaDetalle">ÁREA</span></div>
+            <div><strong>ARCHIVO:</strong> <span id="metaArchivoDetalle">Sin archivo cargado</span></div>
+            <div><strong>ACTUALIZACIÓN:</strong> <span id="metaFechaDetalle">--/--/----</span></div>
+          </div>
+          <div class="tabla-visual-wrap">
+            <table class="tabla-excel-oficial">
+              <thead>
+                <tr>
+                  <th class="th-celeste">Sustancia</th>
+                  <th class="th-celeste">Ubicación</th>
+                  <th class="th-celeste">Inv. Mín</th>
+                  <th class="th-celeste">Inv. Máx</th>
+                  <th class="th-celeste">Consumo Diario</th>
+                  <th class="th-azul">Clase de Peligro</th>
+                  <th class="th-naranja">PICTOGRAMA SGA</th>
+                  <th class="th-bronce">Palabra Advertencia</th>
+                  <th class="th-gris">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaSustanciasArea"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="documentosArea" class="documentos-area"></div>
+        <div id="visorDocumentoArea" class="visor-documento" style="display:none;">
+          <div class="visor-documento-titulo"><strong id="tituloDocumentoArea"></strong><a id="descargarDocumentoArea" class="boton" href="#" download>Descargar original</a></div>
+          <iframe id="frameDocumentoArea" title="Vista previa del documento" src="" style="display:none;"></iframe>
+        </div>
+      </section>
+
+      <section id="calendario" class="pagina">
+        <div class="bienvenida">
+          <h2>Calendario de entregas</h2>
+          <p>Consulta las fechas límite por área. El supervisor puede asignar o actualizar un plazo para cada área y año.</p>
+        </div>
+        <div class="calendario-barra">
+          <button type="button" class="boton" onclick="moverMesCalendario(-1)" aria-label="Mes anterior">‹</button>
+          <label>
+            <span>Mes</span>
+            <select id="calendarioMes" onchange="cambiarMesCalendario()"></select>
+          </label>
+          <label>
+            <span>Año</span>
+            <input id="calendarioAnio" type="number" min="2000" max="2100" onchange="cambiarAnioCalendario()">
+          </label>
+          <button type="button" class="boton" onclick="moverMesCalendario(1)" aria-label="Mes siguiente">›</button>
+          <button type="button" class="boton boton-verde" onclick="irAHoyCalendario()">Hoy</button>
+        </div>
+        <div class="calendario-leyenda" aria-label="Estados de entrega">
+          <span><i class="cal-dot cal-dot-programada"></i> Programada</span>
+          <span><i class="cal-dot cal-dot-entregada"></i> Entregada</span>
+          <span><i class="cal-dot cal-dot-vencida"></i> Vencida o entregada tarde</span>
+        </div>
+        <div class="calendario-layout">
+          <section class="calendario-panel" aria-label="Calendario mensual">
+            <div class="calendario-dias-semana" aria-hidden="true">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div id="calendarioGrid" class="calendario-grid" role="grid" aria-live="polite"></div>
+          </section>
+          <aside class="calendario-lateral">
+            <section id="calendarioAdminPanel" class="calendario-admin" hidden>
+              <h3>Asignar fecha límite</h3>
+              <p>Una fecha por área y año. Si ya existe, se actualizará.</p>
+              <form id="formularioCalendario" onsubmit="guardarEventoCalendario(event)">
+                <input id="calendarioEventoId" type="hidden">
+                <label class="calendario-campo">
+                  <span>Área</span>
+                  <select id="calendarioArea" required></select>
+                </label>
+                <label class="calendario-campo">
+                  <span>Fecha límite</span>
+                  <input id="calendarioFecha" type="date" required>
+                </label>
+                <label class="calendario-campo">
+                  <span>Indicación (opcional)</span>
+                  <textarea id="calendarioObservaciones" rows="3" maxlength="500" placeholder="Ej. Enviar inventario actualizado"></textarea>
+                </label>
+                <div class="calendario-form-acciones">
+                  <button id="calendarioGuardar" type="submit" class="boton boton-verde">Guardar fecha</button>
+                  <button id="calendarioCancelarEdicion" type="button" class="boton" onclick="cancelarEdicionCalendario()" hidden>Cancelar</button>
+                </div>
+              </form>
+            </section>
+            <section id="calendarioLoginNotice" class="calendario-login-notice" hidden>
+              <h3>¿Necesitas asignar una fecha?</h3>
+              <p>Solo Supervisión Ambiental puede crear, cambiar o eliminar plazos.</p>
+              <button type="button" class="boton boton-verde" onclick="abrirModalLogin()">Acceso Supervisor</button>
+            </section>
+            <p id="calendarioMensaje" class="calendario-mensaje" role="status" hidden></p>
+            <p id="calendarioError" class="calendario-error" role="alert" hidden></p>
+            <section class="calendario-agenda">
+              <h3 id="calendarioAgendaTitulo">Fechas del mes</h3>
+              <div id="calendarioAgendaLista"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="supervision" class="pagina">
+        <div class="bienvenida">
+          <h2 class="supervision-titulo">
+            <span class="supervision-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="m12 3 8 3v5c0 4.8-3.1 8-8 10-4.9-2-8-5.2-8-10V6l8-3Z" />
+                <path d="m8.5 11.8 2.3 2.3 4.8-5" />
+              </svg>
+            </span>
+            Supervisión Ambiental
+          </h2>
+          <p>Revisión, validación oficial y seguimiento de inventarios químicos por departamento.</p>
+        </div>
+        <div class="resumen">
+          <div class="indicador">
+            <h3 class="indicador-titulo">
+              <span class="indicador-icono indicador-icono-pendiente" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              Inventarios pendientes
+            </h3>
+            <div class="numero" id="contPendientes">0</div>
+          </div>
+          <div class="indicador">
+            <h3 class="indicador-titulo">
+              <span class="indicador-icono indicador-icono-aprobado" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="m8 12 2.5 2.5L16.5 9" />
+                </svg>
+              </span>
+              Inventarios aprobados
+            </h3>
+            <div class="numero" style="color:#0F5132;" id="contAprobados">0</div>
+          </div>
+          <div class="indicador">
+            <h3 class="indicador-titulo">
+              <span class="indicador-icono indicador-icono-observaciones" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3.5 21 20H3L12 3.5Z" />
+                  <path d="M12 9v4.5M12 17.2h.01" />
+                </svg>
+              </span>
+              Con observaciones
+            </h3>
+            <div class="numero" style="color:#B45309;" id="contObservaciones">0</div>
+          </div>
+        </div>
+        <div class="supervision-filtros" aria-label="Filtros de inventarios">
+          <label>
+            <span>Área</span>
+            <select id="filtroAreaSupervision" onchange="filtrarSupervision()">
+              <option value="">Todas las áreas</option>
+            </select>
+          </label>
+          <label>
+            <span>Estado</span>
+            <select id="filtroEstadoSupervision" onchange="filtrarSupervision()">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="En revisión">En revisión</option>
+              <option value="Aprobado">Aprobado</option>
+              <option value="Con observaciones">Con observaciones</option>
+              <option value="Corregido">Corregido</option>
+            </select>
+          </label>
+          <label>
+            <span>Fecha de carga</span>
+            <input id="filtroFechaSupervision" type="date" onchange="filtrarSupervision()">
+          </label>
+          <button type="button" class="boton boton-filtros-limpiar" onclick="limpiarFiltrosSupervision()">Limpiar filtros</button>
+        </div>
+        <div class="contenedor-tabla">
+          <table class="tabla-control">
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th>Carpeta / Subárea</th>
+                <th>Archivo / Documento</th>
+                <th>Tipo de archivo</th>
+                <th>Fecha de carga</th>
+                <th>Estatus</th>
+                <th style="text-align:center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaSupervision"></tbody>
+          </table>
+        </div>
+
+        <div id="panelVisualInventario" style="display: none;" class="panel-oficial">
+          <div class="membrete-oficial">
+            <div id="contenedorLogoIzqSup">
+              <div class="abinbev-marca"><div class="abinbev-circulo"></div> ABInBev</div>
+              <div class="abinbev-slogan">To a Future With More Cheers</div>
+            </div>
+            <div><h3>Inventario de Sustancias Químicas Peligrosas</h3></div>
+            <div id="contenedorLogoDerSup" style="font-size:12px; font-weight:800; color:#FCD34D;">GRUPO MODELO<br>PLANTA ZACATECAS</div>
+          </div>
+          <div class="barra-metadatos">
+            <div><strong>ELABORÓ:</strong> José Alfredo Pacheco Gutiérrez</div>
+            <div><strong>ÁREA:</strong> <span class="caja-blanca-depto" id="metaArea">ÁREA</span></div>
+            <div><strong>FECHA:</strong> <span id="metaFecha"></span></div>
+          </div>
+          <div class="barra-acciones-supervisor">
+            <div>
+              <strong>Estatus:</strong>
+              <span id="badgeEstatusVisual" style="margin-left:6px; padding:4px 12px; border-radius:12px; font-size:12px; font-weight:800;"></span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="darVistoBueno()" class="boton" style="background:#16A34A;">✅ Dar Visto Bueno</button>
+              <button type="button" onclick="abrirModalObservaciones()" class="boton" style="background:#D97706;">⚠️ Con observaciones</button>
+                <button type="button" onclick="guardarDocumentoSeleccionado()" class="boton boton-verde">💾 Guardar en archivo</button>
+                <button type="button" onclick="eliminarDocumentoSeleccionado()" class="boton boton-rojo">Eliminar</button>
+            </div>
+          </div>
+          <div class="tabla-visual-wrap">
+            <table class="tabla-excel-oficial">
+              <thead>
+                <tr>
+                  <th class="th-celeste">Área</th>
+                  <th class="th-celeste">Sustancia</th>
+                  <th class="th-celeste">Ubicación</th>
+                  <th class="th-celeste">Inv. Mín</th>
+                  <th class="th-celeste">Inv. Máx</th>
+                  <th class="th-celeste">Consumo Diario</th>
+                  <th class="th-azul">Clase de Peligro</th>
+                  <th class="th-naranja">PICTOGRAMA SGA</th>
+                  <th class="th-bronce">Palabra Advertencia</th>
+                  <th class="th-bronce">HDS / EPP</th>
+                  <th class="th-gris">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpoTablaExcelOficial"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="panelPdfSupervision" class="visor-documento" style="display:none;">
+          <div class="visor-documento-titulo"><strong id="tituloPdfSupervision"></strong><a id="descargarPdfSupervision" class="boton" href="#" download>Descargar original</a></div>
+          <iframe id="framePdfSupervision" title="Vista previa del PDF"></iframe>
+          <div class="acciones-documento">
+            <button type="button" onclick="darVistoBueno()" class="boton boton-verde">✅ Aprobar</button>
+            <button type="button" onclick="abrirModalObservaciones()" class="boton" style="background:#D97706;">⚠️ Enviar observaciones</button>
+            <button type="button" onclick="guardarDocumentoSeleccionado()" class="boton boton-verde">💾 Guardar en archivo</button>
+            <button type="button" onclick="eliminarDocumentoSeleccionado()" class="boton boton-rojo">Eliminar</button>
+          </div>
+        </div>
+        <div class="bienvenida guardados-titulo">
+          <h3>📚 Archivos guardados por área</h3>
+          <p>Originales archivados por Supervisión Ambiental; se conservan sin modificar.</p>
+        </div>
+        <div id="guardadosPorArea" class="guardados-por-area"></div>
+      </section>
+
+      <section id="analitica" class="pagina" style="display:none;">
+        <div class="analitica-encabezado">
+          <div>
+            <span class="analitica-etiqueta">SUPERVISIÓN · DATOS EN VIVO</span>
+            <h2>Analítica de inventarios</h2>
+            <p>Cada inventario vigente cuenta una sola vez según su estado actual; las versiones reemplazadas no se incluyen.</p>
+          </div>
+          <button type="button" class="boton analitica-actualizar" onclick="actualizarAnalitica()">Actualizar datos</button>
+        </div>
+
+        <div class="analitica-kpis">
+          <article class="analitica-kpi analitica-kpi-total">
+            <span>Inventarios vigentes</span>
+            <strong id="analiticaTotal">0</strong>
+            <small>Documentos recibidos, sin contar versiones reemplazadas</small>
+          </article>
+          <article class="analitica-kpi">
+            <span>Pendientes</span>
+            <strong id="analiticaPendientes">0</strong>
+          </article>
+          <article class="analitica-kpi">
+            <span>En revisión</span>
+            <strong id="analiticaEnRevision">0</strong>
+          </article>
+          <article class="analitica-kpi">
+            <span>Aprobados</span>
+            <strong id="analiticaAprobados">0</strong>
+          </article>
+          <article class="analitica-kpi">
+            <span>Con observaciones</span>
+            <strong id="analiticaObservaciones">0</strong>
+          </article>
+          <article class="analitica-kpi">
+            <span>Corregidos</span>
+            <strong id="analiticaCorregidos">0</strong>
+          </article>
+        </div>
+
+        <div class="analitica-panel">
+          <div class="analitica-panel-titulo">
+            <div>
+              <span class="analitica-etiqueta">RESUMEN ACTUAL</span>
+              <h3>Estado de los inventarios</h3>
+            </div>
+            <span id="analiticaActualizado" class="analitica-actualizado"></span>
+          </div>
+          <div class="analitica-graficas">
+            <div class="analitica-dona-contenedor">
+              <div id="analiticaDona" class="analitica-dona">
+                <div class="analitica-dona-centro">
+                  <strong id="analiticaTotalDona">0</strong>
+                  <span>inventarios</span>
+                </div>
+              </div>
+              <div id="analiticaLeyenda" class="analitica-leyenda"></div>
+            </div>
+            <div id="analiticaBarras" class="analitica-barras" aria-label="Inventarios por estado"></div>
+          </div>
+          <p id="analiticaError" class="analitica-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALES -->
+  <div id="modalEditar" class="modal-fondo">
+    <div class="modal-caja">
+      <div class="modal-header">
+        <span id="modalTitulo">➕ Agregar Sustancia Química</span>
+        <button type="button" onclick="cerrarModal()" style="background:transparent; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-cuerpo">
+        <input type="hidden" id="editIndex" value="-1">
+        <div class="campo-grupo"><label>Nombre de la sustancia:</label><input type="text" id="editNombre" placeholder="Ej. Hipoclorito de Sodio"></div>
+        <div class="campo-grupo"><label>Ubicación en planta:</label><input type="text" id="editUbicacion" placeholder="Ej. Almacén Químico"></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+          <div class="campo-grupo"><label>Inv. Mínimo:</label><input type="text" id="editMin" value="5 L"></div>
+          <div class="campo-grupo"><label>Inv. Máximo:</label><input type="text" id="editMax" value="20 L"></div>
+          <div class="campo-grupo"><label>Consumo Diario:</label><input type="text" id="editConsumo" value="1 L"></div>
+        </div>
+        <div class="campo-grupo"><label>Clase de Peligro:</label><input type="text" id="editClase" placeholder="Ej. Corrosivo para metales / Irritante"></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="campo-grupo">
+            <label>Pictograma SGA:</label>
+            <select id="editPictograma">
+              <option value="🧪 Corrosión">🧪 Corrosión</option>
+              <option value="❗ Exclamación">❗ Exclamación</option>
+              <option value="🔥 Inflamable">🔥 Inflamable</option>
+              <option value="☠️ Toxicidad Aguda">☠️ Toxicidad Aguda</option>
+              <option value="🐟 Medio Ambiente">🐟 Medio Ambiente</option>
+              <option value="⚠️ Peligro Salud">⚠️ Peligro Salud</option>
+            </select>
+          </div>
+          <div class="campo-grupo">
+            <label>Palabra de Advertencia:</label>
+            <select id="editPalabra">
+              <option value="Peligro">Peligro</option>
+              <option value="Atención">Atención</option>
+              <option value="Sin clasificación">Sin clasificación</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="cerrarModal()" class="boton" style="background:#64748B;">Cancelar</button>
+        <button type="button" onclick="guardarSustancia()" class="boton boton-verde">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalObservaciones" class="modal-fondo">
+    <div class="modal-caja">
+      <div class="modal-header" style="background:#B45309;">
+        <span>⚠️ Escribir Observaciones</span>
+        <button type="button" onclick="cerrarModalObs()" style="background:transparent; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-cuerpo">
+        <div class="campo-grupo"><label>Detalle de observaciones para el área:</label><textarea id="txtObservaciones" rows="4" placeholder="Escribe qué debe corregirse..."></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="cerrarModalObs()" class="boton" style="background:#64748B;">Cancelar</button>
+        <button type="button" onclick="guardarObservaciones()" class="boton" style="background:#D97706;">Enviar Observaciones</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalLoginSupervisor" class="modal-fondo">
+    <div class="modal-caja" style="max-width:420px;">
+      <div class="modal-header" style="background:#14532D;">
+        <span>🔐 Acceso Supervisor</span>
+        <button type="button" onclick="cerrarModalLogin()" style="background:transparent; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-cuerpo">
+        <div class="campo-grupo"><label>Correo corporativo:</label><input type="email" id="txtCorreoSupervisor" value="omar.cid@ab-inbev.com" placeholder="nombre@ab-inbev.com"></div>
+        <div class="campo-grupo"><label>Contraseña:</label><input type="password" id="txtPasswordSupervisor" placeholder="Ingresa la contraseña"></div>
+        <p id="errorLoginSupervisor" style="display:none; color:#DC2626; font-size:13px; margin-top:6px; font-weight:600;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="cerrarModalLogin()" class="boton" style="background:#64748B;">Cancelar</button>
+        <button type="button" onclick="autenticarSupervisor()" class="boton boton-verde">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/almacenamiento.js?v=3"></script>
+  <script src="/static/visualizacion.js?v=18"></script>
+  <script src="/static/carga.js?v=19"></script>
+  <script src="/static/edicion.js?v=4"></script>
+  <script src="/static/supervision.js?v=12"></script>
+  <script src="/static/analitica.js?v=1"></script>
+  <script src="/static/estructura.js?v=25"></script>
+  <script src="/static/calendario.js?v=1"></script>
+  <script>
+    window._pdfUrlsPorArea = window._pdfUrlsPorArea || {};
+
+    function manejarCargaPdfArea(inputEl) {
+      const archivo = inputEl && inputEl.files && inputEl.files[0];
+      if (!archivo) return;
+
+      const esPdf = archivo.type === "application/pdf" || /\.pdf$/i.test(archivo.name);
+      if (!esPdf) {
+        alert("Selecciona un archivo PDF válido (.pdf).");
+        inputEl.value = "";
+        return;
+      }
+
+      if (typeof datos === "undefined" || !datos) {
+        window.datos = {};
+      }
+
+      const areaActual = (typeof areaActiva !== "undefined" && areaActiva)
+        ? areaActiva
+        : (Object.keys(datos)[0] || "General");
+
+      if (!datos[areaActual]) {
+        datos[areaActual] = {};
+      }
+
+      const lector = new FileReader();
+      lector.onload = function (ev) {
+        const buffer = ev.target.result;
+        const blobPdf = new Blob([buffer], { type: "application/pdf" });
+        const urlPdf = URL.createObjectURL(blobPdf);
+
+        if (window._pdfUrlsPorArea[areaActual]) {
+          try { URL.revokeObjectURL(window._pdfUrlsPorArea[areaActual]); } catch (e) {}
+        }
+        window._pdfUrlsPorArea[areaActual] = urlPdf;
+
+        datos[areaActual].pdfArchivo = archivo.name;
+        datos[areaActual].pdfFecha = new Date().toLocaleString();
+
+        try {
+          if (typeof guardarDatos === "function") guardarDatos();
+        } catch (e) {}
+
+        renderizarApartadoPdfArea(areaActual);
+        inputEl.value = "";
+      };
+
+      lector.onerror = function () {
+        alert("No se pudo leer el archivo PDF.");
+        inputEl.value = "";
+      };
+
+      lector.readAsArrayBuffer(archivo);
+    }
+
+    function renderizarApartadoPdfArea(areaParam) {
+      const area = areaParam || (typeof areaActiva !== "undefined" ? areaActiva : null);
+      const estadoEl = document.getElementById("estadoPdfArea");
+      const visorEl = document.getElementById("visorPdfArea");
+      const embedEl = document.getElementById("embedVisorPdfArea");
+      if (!estadoEl || !visorEl || !embedEl) return;
+
+      const info = (area && typeof datos !== "undefined") ? datos[area] : null;
+      const urlPdf = area ? window._pdfUrlsPorArea[area] : null;
+
+      if (!info || !info.pdfArchivo || !urlPdf) {
+        estadoEl.textContent = "Aún no se ha cargado ningún archivo PDF en esta área.";
+        visorEl.style.display = "none";
+        embedEl.removeAttribute("src");
+        return;
+      }
+
+      estadoEl.innerHTML = `
+        <strong>Archivo cargado:</strong> ${info.pdfArchivo}
+        <span style="color:#64748B; font-size:12px;">(${info.pdfFecha || ""})</span>
+        <a href="${urlPdf}" target="_blank" rel="noopener" style="margin-left:10px; font-size:12px; font-weight:700; color:#1d4ed8;">↗ Abrir en pestaña</a>
+      `;
+      embedEl.setAttribute("src", urlPdf);
+      visorEl.style.display = "block";
+    }
+
+    function eliminarInventarioAreaActual() {
+      const area = (typeof areaActiva !== "undefined" && areaActiva)
+        ? areaActiva
+        : null;
+
+      if (!area) {
+        alert("Selecciona primero un área.");
+        return;
+      }
+
+      if (!confirm(`¿Deseas eliminar el inventario cargado en "${area}"?`)) {
+        return;
+      }
+
+      if (typeof datos !== "undefined" && datos && datos[area]) {
+        delete datos[area];
+      }
+
+      if (window._pdfUrlsPorArea && window._pdfUrlsPorArea[area]) {
+        try { URL.revokeObjectURL(window._pdfUrlsPorArea[area]); } catch (e) {}
+        delete window._pdfUrlsPorArea[area];
+      }
+
+      const panelTabla = document.getElementById("panelTablaArea");
+      if (panelTabla) panelTabla.style.display = "none";
+
+      try {
+        if (typeof guardarDatos === "function") guardarDatos();
+      } catch (e) {}
+
+      renderizarApartadoPdfArea(area);
+
+      if (typeof renderDetalleArea === "function") {
+        try { renderDetalleArea(); } catch (e) {}
+      }
+      if (typeof actualizarTodo === "function") {
+        try { actualizarTodo(); } catch (e) {}
+      }
+    }
+
+    function restaurarLogosSiFaltan() {
+      const izqIds = ["contenedorLogoIzqArea", "contenedorLogoIzqSup"];
+      const derIds = ["contenedorLogoDerArea", "contenedorLogoDerSup"];
+
+      izqIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.innerHTML.trim() === "") {
+          el.innerHTML = `<div class="abinbev-marca"><div class="abinbev-circulo"></div> ABInBev</div><div class="abinbev-slogan">To a Future With More Cheers</div>`;
+        }
+      });
+
+      derIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.innerHTML.trim() === "") {
+          el.innerHTML = `GRUPO MODELO<br>PLANTA ZACATECAS`;
+        }
+      });
+    }
+
+    (function conectarVisorPdfArea() {
+      const envolver = () => {
+        if (typeof window.renderDetalleArea === "function" && !window._pdfDetalleEnvuelto) {
+          const origDetalle = window.renderDetalleArea;
+          window._pdfDetalleEnvuelto = true;
+          window.renderDetalleArea = function () {
+            const res = origDetalle.apply(this, arguments);
+            renderizarApartadoPdfArea(typeof areaActiva !== "undefined" ? areaActiva : null);
+            restaurarLogosSiFaltan();
+            return res;
+          };
+        }
+      };
+      envolver();
+      window.addEventListener("DOMContentLoaded", () => {
+        envolver();
+        renderizarApartadoPdfArea(typeof areaActiva !== "undefined" ? areaActiva : null);
+        restaurarLogosSiFaltan();
+      });
+      setTimeout(() => {
+        envolver();
+        restaurarLogosSiFaltan();
+      }, 300);
+    })();
+
+    (function reforzarLogosEnExcel() {
+      const envolverFunciones = () => {
+        ["cargarExcelEnArea", "actualizarTodo", "renderTablaSupervision", "mostrarPanelInventario"].forEach((fnNombre) => {
+          const fn = window[fnNombre];
+          if (typeof fn === "function" && !fn._logosReforzados) {
+            const envuelta = function () {
+              const res = fn.apply(this, arguments);
+              setTimeout(restaurarLogosSiFaltan, 0);
+              setTimeout(restaurarLogosSiFaltan, 150);
+              return res;
+            };
+            envuelta._logosReforzados = true;
+            window[fnNombre] = envuelta;
+          }
+        });
+      };
+
+      envolverFunciones();
+      window.addEventListener("DOMContentLoaded", envolverFunciones);
+      setTimeout(envolverFunciones, 300);
+    })();
+  </script>
+</body>
+</html>

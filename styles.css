@@ -1,0 +1,288 @@
+
+/* TARJETAS DE LAS ÁREAS */
+
+.contenedor-areas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    padding: 20px 0;
+}
+
+.tarjeta-area {
+    background: #FFFFFF;
+    border: 1px solid #D5E7D8;
+    border-radius: 14px;
+    padding: 25px 15px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(20, 83, 45, 0.06);
+    transition: 0.25s ease;
+}
+
+.tarjeta-area:hover {
+    transform: translateY(-4px);
+    border-color: #228B45;
+    box-shadow: 0 6px 18px rgba(20, 83, 45, 0.12);
+}
+
+.icono-area {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.tarjeta-area h3 {
+    color: #14532D;
+    font-size: 15px;
+    min-height: 38px;
+}
+
+.boton-entrar {
+    background: #14532D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.boton-entrar:hover {
+    background: #228B45;
+}
+
+@media (max-width: 900px) {
+    .contenedor-areas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .contenedor-areas {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   SUPERVISIÓN AMBIENTAL
+========================================= */
+
+.supervision-login {
+  max-width: 460px;
+  margin: 45px auto;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(20, 83, 45, .10);
+  text-align: center;
+}
+
+.login-logo {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.supervision-login h2,
+.panel-supervision h2 {
+  color: #14532D;
+}
+
+.supervision-login input,
+.detalle-supervision textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #D1DED3;
+  border-radius: 8px;
+  margin: 8px 0 18px;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.supervision-login label,
+.detalle-supervision label {
+  display: block;
+  text-align: left;
+  font-weight: 600;
+  color: #14532D;
+}
+
+.boton-supervision,
+.boton-aprobar,
+.boton-observacion,
+.boton-secundario,
+.boton-cerrar {
+  padding: 11px 17px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  margin: 5px;
+}
+
+.boton-supervision,
+.boton-aprobar {
+  background: #14532D;
+  color: white;
+}
+
+.boton-observacion {
+  background: #D97706;
+  color: white;
+}
+
+.boton-secundario {
+  background: #E8F5E9;
+  color: #14532D;
+}
+
+.boton-cerrar {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.boton-supervision:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.enlace-recuperacion {
+  display: block;
+  margin: 18px auto;
+  border: none;
+  background: none;
+  color: #166534;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.supervision-login .boton-supervision {
+  width: 100%;
+}
+
+.supervision-login .boton-volver {
+  margin-top: 20px;
+}
+
+.supervision-cabecera,
+.titulo-listado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.acciones-supervisor,
+.acciones-revision {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resumen-supervision {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.resumen-card {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #DCE7DE;
+  border-radius: 12px;
+}
+
+.resumen-card span {
+  font-size: 25px;
+}
+
+.resumen-card p {
+  color: #64748B;
+  font-size: 13px;
+}
+
+.resumen-card strong {
+  font-size: 27px;
+  color: #14532D;
+}
+
+.inventarios-supervision,
+.detalle-supervision {
+  background: #ffffff;
+  padding: 22px;
+  border: 1px solid #DCE7DE;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+
+.inventario-supervisor-card {
+  border: 1px solid #DCE7DE;
+  border-left: 5px solid #228B45;
+  padding: 18px;
+  border-radius: 10px;
+  margin: 12px 0;
+  background: #FAFDF9;
+}
+
+.inventario-supervisor-card h4 {
+  color: #14532D;
+  margin-top: 0;
+}
+
+.estado-inventario {
+  display: inline-block;
+  background: #E8F5E9;
+  color: #14532D;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detalle-supervision {
+  margin-top: 25px;
+  overflow-x: auto;
+}
+
+.detalle-supervision textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.mensaje-supervision {
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.mensaje-supervision.success {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.mensaje-supervision.error {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.mensaje-supervision.info {
+  background: #E0F2FE;
+  color: #075985;
+}
+
+@media (max-width: 850px) {
+  .resumen-supervision {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .resumen-supervision {
+    grid-template-columns: 1fr;
+  }
+
+  .supervision-login {
+    margin: 20px 10px;
+    padding: 25px;
+  }
+}
